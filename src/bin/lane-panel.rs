@@ -11,6 +11,10 @@ use std::os::unix::net::UnixStream;
 use std::rc::Rc;
 use std::time::Duration;
 
+fn debug_enabled() -> bool {
+    std::env::var_os("LANE_PANEL_DEBUG").is_some_and(|v| !v.is_empty() && v != "0")
+}
+
 fn socket_path() -> String {
     std::env::var("LANE_SOCKET").unwrap_or_else(|_| "/run/lane/laned.sock".to_string())
 }
@@ -123,6 +127,7 @@ impl Ui {
 
         self.status.set_text(&status_text(&status));
         let selected_pid = self.selected().map(|p| p.pid);
+        let incoming = procs.len();
 
         for child in self.list.children() {
             self.list.remove(&child);
@@ -155,6 +160,10 @@ impl Ui {
                 grid.attach(&label, col as i32, 0, 1, 1);
             }
             row.add(&grid);
+            // The row is added to an already visible ListBox, so it is shown by
+            // the list; its Grid and Labels were built while the row was still
+            // unmapped and would stay hidden, leaving blank rows.
+            row.show_all();
             self.list.add(&row);
             self.procs.borrow_mut().push(p);
         }
@@ -170,6 +179,12 @@ impl Ui {
             "{} process(es) with sockets; selecting a row lets you move it",
             self.procs.borrow().len()
         ));
+        if debug_enabled() {
+            eprintln!(
+                "lane-panel: refresh: {incoming} row(s) from laned, {} row(s) in list",
+                self.list.children().len()
+            );
+        }
     }
 }
 
@@ -194,11 +209,14 @@ fn apply_lane(ui: &Rc<Ui>, lane: &str) {
 }
 
 fn build_ui(app: &Application) {
+    if debug_enabled() {
+        eprintln!("lane-panel: activating");
+    }
     let window = ApplicationWindow::builder()
         .application(app)
         .title("lane")
-        .default_width(900)
-        .default_height(620)
+        .default_width(640)
+        .default_height(480)
         .build();
 
     let header = HeaderBar::new();
@@ -217,7 +235,11 @@ fn build_ui(app: &Application) {
 
     let list = ListBox::new();
     list.set_selection_mode(SelectionMode::Single);
-    let scrolled = ScrolledWindow::builder().vexpand(true).build();
+    let scrolled = ScrolledWindow::builder()
+        .vexpand(true)
+        .min_content_height(180)
+        .build();
+    scrolled.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
     scrolled.add(&list);
 
     let message = Label::new(Some("loading..."));
@@ -301,6 +323,9 @@ fn build_ui(app: &Application) {
     }
 
     window.show_all();
+    if debug_enabled() {
+        eprintln!("lane-panel: window shown");
+    }
     ui.refresh();
     gtk::glib::timeout_add_seconds_local(3, move || {
         ui.refresh();
@@ -309,6 +334,9 @@ fn build_ui(app: &Application) {
 }
 
 fn main() {
+    if debug_enabled() {
+        eprintln!("lane-panel: starting (socket {})", socket_path());
+    }
     let app = Application::builder()
         .application_id("ir.lane.Panel")
         .build();
