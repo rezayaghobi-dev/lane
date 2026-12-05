@@ -1,0 +1,46 @@
+# /etc/lane/config.toml  (root-owned; do not make this user-writable)
+#
+# The daemon runs as root. Keep this file owned by root:root, mode 0644.
+
+# Linux user whose session owns the lane cgroups and the lane xray process.
+user = "reza"
+
+# v2rayN / xray SOCKS inbound. lane does not modify v2rayN configs.
+socks = "127.0.0.1:10808"
+
+# xray binary used only for the lane-owned dokodemo-door redirector.
+xray_bin = "/home/reza/.local/share/v2rayN/bin/xray/xray"
+
+# Local transparent TCP port (127.0.0.1) for the v2ray lane.
+redirect_port = 12346
+
+# "auto" picks the first tun*/tap* interface with a default route.
+openvpn_dev = "auto"
+# openvpn_gateway = "10.11.12.1"
+
+# "auto" picks the lowest-metric non-tun default route.
+direct_dev = "auto"
+# direct_gateway = "10.1.1.1"
+# direct_src = "10.1.1.54"
+
+socket = "/run/lane/laned.sock"
+run_dir = "/run/lane"
+
+# Optional domain rules. The first match wins; "*.example.com" matches the
+# apex and every subdomain. Domain rules override the application's lane.
+# [[domain_rules]]
+# pattern = "*.example.internal"
+# lane = "openvpn"
+#
+# [[domain_rules]]
+# pattern = "*.public.example"
+# lane = "direct"
+#
+# Lane DNS layer. Port 5353 is taken by avahi, so use 15353 or another free
+# loopback port. nft redirects local port 53 here while lane is armed.
+# [dns]
+# enabled = true
+# listen = "127.0.0.1:15353"
+# upstream = "127.0.0.53:53"
+# openvpn_upstream = "10.11.12.1:53"
+# direct_upstream = "10.1.1.1:53"

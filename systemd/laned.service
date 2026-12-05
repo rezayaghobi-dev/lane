@@ -1,0 +1,28 @@
+[Unit]
+Description=lane per-application network routing daemon
+Documentation=file:/usr/local/share/doc/lane/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/laned
+Environment=LANE_CONFIG=/etc/lane/config.toml
+Restart=on-failure
+RestartSec=2s
+KillSignal=SIGTERM
+TimeoutStopSec=10s
+RuntimeDirectory=lane
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+
+# laned needs root for nft, ip rules and cgroup.procs writes.
+# It spawns the lane xray as the configured user, never as root.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/run/lane /sys/fs/cgroup
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
