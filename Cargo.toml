@@ -14,8 +14,20 @@ path = "src/bin/lane.rs"
 name = "laned"
 path = "src/bin/laned.rs"
 
+[[bin]]
+name = "lane-panel"
+path = "src/bin/lane-panel.rs"
+required-features = ["panel"]
+
+[features]
+default = []
+# GTK panel; needs libgtk-3-dev at build time. Off by default so the daemon
+# and CLI build on headless machines without GTK.
+panel = ["dep:gtk"]
+
 [dependencies]
 anyhow = "1"
+gtk = { version = "0.18", optional = true }
 libc = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -37,6 +37,9 @@ the lane DNS layer; see below.
 sudo ./install.sh
 ```
 
+The optional GTK panel is built when `libgtk-3-dev` (GTK 3) is present; it is
+skipped otherwise.
+
 Then open a new login (the installer adds you to the `lane` group), or test in
 the current shell with `sg lane -c 'lane status'`.
 
@@ -52,6 +55,18 @@ lane set 12345 direct
 lane run openvpn -- curl -4 -s https://api.ipify.org
 lane reset
 ```
+
+## Panel
+
+`lane-panel` is a small GTK window over the same daemon socket: links and
+warnings at the top, a process list (PID, name, lane, TCP/UDP sockets) below,
+and buttons to move the selected process to `v2ray`, `openvpn` or `direct`.
+It refreshes every 3 seconds, and `Reset` removes the lane rules after a
+confirmation. Start it from the application menu or with `lane-panel`.
+
+Build it directly with `cargo build --release --features panel`; it talks to
+`/run/lane/laned.sock` (or `$LANE_SOCKET`) and needs membership in the `lane`
+group, like the CLI. Remember that moving a process only affects new sockets.
 
 `lane reset` removes the nft table, ip rules, route tables and the lane xray,
 parks lane processes in an inert cgroup, and leaves the daemon idle. The next
@@ -136,4 +151,6 @@ src/xray.rs       lane-owned dokodemo-door redirector
 src/dns.rs        lane DNS proxy and domain-rule match
 src/daemon.rs     laned: arm/reset/reconcile/socket
 src/bin/lane.rs   CLI
+src/bin/lane-panel.rs  GTK panel (feature `panel`)
+desktop/lane-panel.desktop  application launcher
 ```

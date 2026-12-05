@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=lane
+GenericName=Per-app network routing
+Comment=Assign applications to the v2ray, openvpn or direct lane
+Exec=lane-panel
+Icon=network-workgroup
+Terminal=false
+Categories=Network;Settings;
+Keywords=lane;v2ray;openvpn;routing;proxy;
